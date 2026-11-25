@@ -228,7 +228,7 @@
         const map = { s1: ['HighlyLikely', 'high', N.s1Net, N.marS1], s2: ['MediumLikely', 'med', N.s2Net, N.marS2], s3: ['LowLikely', 'all', N.s3Net, N.marS3] }[c.panel];
         body = lrow('Net contribution', M.tierNet(map[0], hz), map[2], `${mShort(hz[0])} – ${endL}`) + lrow(endL + ' · ' + scenName(map[1]), M.closing(map[1], end), map[3]); break; }
       case 'all': body = SC.map(s => { const v = M.closing(s, end), pv = prevSc[{ none: 'base', high: 's1', med: 's2', all: 's3' }[s]]; return lrow(endL + ' · ' + scenName(s), v, N[{ none: 'marBase', high: 'marS1', med: 'marS2', all: 'marS3' }[s]], pv != null ? `${v - pv >= 0 ? '+' : '−'}${L(Math.abs(v - pv))} vs ${B.prevLabel || 'previous update'}` : ''); }).join(''); break;
-      case 'prio': body = lrow(t('receipts') + ' · ' + mShort(mp.m), M.scen('none').find(x => x.m === mp.m).rc, N.monthRcpt) + lrow(t('payments') + ' · ' + mShort(mp.m), M.scen('none').find(x => x.m === mp.m).out, N.monthOut); break;
+      case 'prio': { const pm = B.prioMonth || mp.m, r = M.scen('none').find(x => x.m === pm); body = lrow(t('receipts') + ' · ' + mShort(pm), r.rc, B.prioMonth ? N.prioRcpt : N.monthRcpt) + lrow(t('payments') + ' · ' + mShort(pm), r.out, B.prioMonth ? N.prioOut : N.monthOut); break; }
     }
     const link = c.link ? `<button class="btn" id="explore" style="margin-top:12px">${esc(t('openIn', { x: c.link.page === 'cf' ? mLong(c.link.month) : t('tabTrends') + ' · ' + scenName(c.link.scen) }))} ${icon('arrow')}</button>` : '';
     $('#live').innerHTML = `<div class="live-k"><i></i>${esc(t('liveFrom'))}</div><h3>${esc(c.title)}</h3><div class="sub">${esc(c.sub)}</div>${body}${link}${note ? `<p class="note">${esc(note)}</p>` : ''}`;
