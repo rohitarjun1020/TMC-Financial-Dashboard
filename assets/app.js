@@ -145,7 +145,7 @@
     const N = (B && B.narrated) || {}, mp = B && B.monthPanel, end = M.horizonEnd, tb = M.turns('none');
     const cur = mp ? mp.m : M.asOfMonth, prev = mp ? mp.prev : M.lastActual, b = M.scen('none').find(r => r.m === cur);
     return `<div class="fields" style="--cols:5">
-      ${field(t('cashToday'), M.closing('none', prev), stampChip(M.status(prev)) + ' ' + esc(mLong(prev) + ', bank-tallied'), { lead: true })}
+      ${field(mLong(prev) + ' ' + t('closeOf'), M.closing('none', prev), stampChip(M.status(prev)) + ' ' + esc('Last closed month, bank-tallied'), { lead: true })}
       ${field(mLong(cur) + ' ' + t('closeOf'), b.cb, stampChip(M.status(cur)) + ' ' + esc(t('inOut', { in: L(b.rc), out: L(b.out) })))}
       ${tb.pinch ? field(t('pinch'), tb.pinch.cb, stampChip(M.status(tb.pinch.m)) + ' ' + esc(mLong(tb.pinch.m))) : ''}
       ${field(mLong(end) + ' · ' + t('baseCase'), M.closing('none', end), stampChip(M.status(end)) + ' ' + esc(t('noPipeline')))}
@@ -157,8 +157,8 @@
     if (!mp) return '';
     const pairs = [[M.closing('none', mp.prev), N.prevClose], [M.closing('none', mp.m), N.monthClose], [tb.pinch && tb.pinch.cb, N.febClose], [M.closing('none', end), N.marBase], [M.closing('high', end), N.marS1]].filter(p => p[1] != null);
     const ok = pairs.filter(p => Math.abs(p[0] - p[1]) <= 2).length;
-    return ok === pairs.length ? `<span class="dp-proof">${icon('check')}All ${pairs.length} figures match the ${esc(M.asOfText)} video</span>`
-      : `<span class="dp-proof chg">${ok} of ${pairs.length} figures match the video; the rest have been updated since</span>`;
+    return ok === pairs.length ? `<span class="dp-proof">${icon('check')}All ${pairs.length} figures match the ${esc(M.videoText)} video</span>`
+      : `<span class="dp-proof chg">Figures updated ${esc(M.asOfText)} · the video is from ${esc(M.videoText)}</span>`;
   }
   function verdictHTML() {
     const v = M.verdict(), prevM = m => mLong(M.fromIdx(M.idx(m) - 1));
@@ -187,7 +187,7 @@
       <div class="brief">
         <section class="player" aria-label="${esc(t('briefingVideo'))}">
           <div class="player-v"><video id="bvideo" preload="metadata" playsinline controls src="${esc(B.video)}"></video>
-            <button class="cover" id="bcover"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><strong>${esc(t('watch'))}</strong><span>${esc(t('narrated', { d: mmss(dur) }))}</span></button></div>
+            <button class="cover" id="bcover"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><strong>${esc(t('watch'))}</strong><span>${esc(t('narrated', { d: mmss(dur) }))}${M.videoText !== M.asOfText ? ` · recorded ${esc(M.videoText)}` : ''}</span></button></div>
           <div class="rail" aria-hidden="true">${B.chapters.map((c, k) => `<button tabindex="-1" style="--w:${(ends[k] - c.t).toFixed(1)}" data-k="${k}"><i id="seg-${k}"></i></button>`).join('')}</div>
           <ol class="chapters" aria-label="${esc(t('chapters'))}">${B.chapters.slice(1).map((c, k) => `<li><button data-k="${k + 1}"><b>${esc(c.title)}</b><span>${mmss(c.t)}</span></button></li>`).join('')}</ol>
         </section>
@@ -221,7 +221,7 @@
     const prevSc = B.prevMarch || {};
     switch (c.panel) {
       case 'intro': body = lrow(mLong(mp.prev), M.closing('none', mp.prev), N.prevClose, { html: stampChip('actual') }) + lrow(mLong(mp.m), M.closing('none', mp.m), N.monthClose, { html: stampChip(M.status(mp.m)) }) + lrow(endL + ' · ' + scenName('none'), M.closing('none', end), N.marBase) + lrow(endL + ' · ' + scenName('high'), M.closing('high', end), N.marS1);
-        note = 'Each figure is recalculated from the dashboard data, so you can see it ties to the video.'; break;
+        note = M.videoText !== M.asOfText ? `The video was recorded on ${M.videoText}. These figures come from the ${M.asOfText} cashflow, and any that moved show what the video said.` : 'Each figure is recalculated from the dashboard data, so you can see it ties to the video.'; break;
       case 'month': { const r = M.scen('none').find(x => x.m === mp.m); body = lrow(t('opening'), r.ob, N.prevClose) + lrow(t('receipts'), r.rc, N.monthRcpt) + lrow(t('payments'), r.out, N.monthOut) + lrow(t('closing'), r.cb, N.monthClose); break; }
       case 'base': { const tb = M.turns('none'); body = (tb.pinch ? lrow(t('pinch') + ' · ' + mShort(tb.pinch.m), tb.pinch.cb, N.febClose, t('lowestPositive')) : '') + lrow(endL + ' · ' + scenName('none'), M.closing('none', end), N.marBase); break; }
       case 's1': case 's2': case 's3': {

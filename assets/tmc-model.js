@@ -45,7 +45,9 @@
       return { m, ob: s['Opening balance'] || 0, rc: s['Receipts'] || 0, out: s['Outflows'] || 0, adj: s['Adjustments'] || 0,
         cb: s['Closing Balance'] || 0, nb: s['Net Burn'] || 0, rwy: s['Runway'] == null ? null : s['Runway'] };
     }
-    const asOfText = (D.cfBriefing && D.cfBriefing.asOf) || '';
+    /* cfAsOf = date of the cashflow data; cfBriefing.asOf = date the video was recorded (can be older) */
+    const asOfText = D.cfAsOf || (D.cfBriefing && D.cfBriefing.asOf) || '';
+    const videoText = (D.cfBriefing && D.cfBriefing.asOf) || '';
     const asOfMonth = (() => { const p = asOfText.split(' '); return p.length === 3 ? p[1].slice(0, 3) + '-' + p[2] : null; })();
     const forecastFrom = D.cfForecastFrom || cfMonths[cfMonths.length - 1];
     function status(m) {
@@ -265,7 +267,7 @@
 
     return {
       D, MON, MON_LONG, idx, fromIdx, shortM, longM, sortM, fyOf, fyMonths, inr, lakh, pct,
-      cfMonths, base, status, forecastFrom, asOfMonth, asOfText, lastActual, SCEN, TIERS, TIER_NAME,
+      cfMonths, base, status, forecastFrom, asOfMonth, asOfText, videoText, lastActual, SCEN, TIERS, TIER_NAME,
       addon, scen, closing, tierNet, tierMonth, turns, brief, horizon, horizonEnd, scenarioKey, dealNames, PROB, whatIf, verdict, watch,
       receipts, payments, salaries, level, levels, SAL_LABEL, EXP_LABEL,
       misMonths, pl, budget, customers, ledgers, misSalaries, profFees, lastMis, curFY, ytd, DEPTS
