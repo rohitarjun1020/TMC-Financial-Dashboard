@@ -81,8 +81,7 @@
         <span id="ol-sel" style="display:${SO.split ? 'inline-flex' : 'none'};gap:10px;flex-wrap:wrap"><label>B2B pipeline${optSel('b', b)}</label><label>RTD pipeline${optSel('r', r)}</label></span>
       </div>
       <section class="dp" aria-labelledby="h-ol">
-        <div class="dp-head"><div><h1 class="title" id="h-ol">FY27 Outlook</h1><span class="dp-meta">Profit &amp; loss · accrual basis · actuals ${esc(mShort(O.months[0]))} – ${esc(mShort(lastAct))}, forecast ${esc(mShort(firstFc))} – ${esc(mShort(lastM))}</span></div>
-          <span class="dp-proof">${icon('check')}Ties to ${esc(O.source)} · all workbook checks read 0 in every scenario</span></div>
+        <div class="dp-head"><div><h1 class="title" id="h-ol">FY27 Outlook</h1><span class="dp-meta">Profit &amp; loss · accrual basis · actuals ${esc(mShort(O.months[0]))} – ${esc(mShort(lastAct))}, forecast ${esc(mShort(firstFc))} – ${esc(mShort(lastM))}</span></div></div>
         <p class="verdict">${verdict}</p>
         <div class="fields" style="--cols:5">
           ${field('Revenue · ' + fyName, rev[FY], esc(`${money(rev[YTD])} actual · ${money(rev[FC])} forecast`), { lead: true })}
@@ -157,8 +156,7 @@
 
       // notes
       const groups = {}; O.notes.forEach(n => { (groups[n.s] = groups[n.s] || []).push(n); });
-      $('#ol-notes', p).innerHTML = Object.keys(groups).map(g => `<h3 class="h3">${esc(g)}</h3><dl class="notes">${groups[g].map(n => `<div><dt>${esc(n.k)}</dt><dd>${esc(n.t)}</dd></div>`).join('')}</dl>`).join('') +
-        `<p class="lede">Source: ${esc(O.source)} (${esc(O.title.split('|')[0].trim())}${O.prepared ? ', prepared ' + esc(O.prepared) : ''}). Every pipeline combination is recalculated in Excel from this workbook; the recalculation matches the saved file exactly.</p>`;
+      $('#ol-notes', p).innerHTML = Object.keys(groups).map(g => `<h3 class="h3">${esc(g)}</h3><dl class="notes">${groups[g].map(n => `<div><dt>${esc(n.k)}</dt><dd>${esc(n.t)}</dd></div>`).join('')}</dl>`).join('');
     }
 
     /* ======================================================================================
@@ -222,8 +220,7 @@
         <span id="pl-sel" style="display:${SP.split ? 'inline-flex' : 'none'};gap:10px;flex-wrap:wrap"><label>B2B pipeline${opt('b', b)}</label><label>RTD pipeline${opt('r', r)}</label></span>
       </div>` : ''}
       <section class="dp" aria-labelledby="h-pl3">
-        <div class="dp-head"><div><h1 class="title" id="h-pl3">3-Year Plan</h1><span class="dp-meta">${esc(FYL(P.fy[0]))} to ${esc(FYL(P.fy[last]))} · profit &amp; loss and cash flow · actuals to ${esc(mLong(actTo))}${HAS_S ? ' · pipeline at 100% of value' : ''}</span></div>
-          <span class="dp-proof">${icon('check')}Ties to ${esc(P.source)} · ${HAS_S ? 'all 16 pipeline combinations recalculated in Excel, every check passed' : P.checks.length + ' checks passed'}</span></div>
+        <div class="dp-head"><div><h1 class="title" id="h-pl3">3-Year Plan</h1><span class="dp-meta">${esc(FYL(P.fy[0]))} to ${esc(FYL(P.fy[last]))} · profit &amp; loss and cash flow · actuals to ${esc(mLong(actTo))}${HAS_S ? ' · pipeline at 100% of value' : ''}</span></div></div>
         <p class="verdict">${verdict}</p>
         <div class="fields" style="--cols:5">
           ${field('Revenue · ' + FYS(P.fy[last]), rev[last], esc(`from ${money(rev[first])} in ${FYS(P.fy[first])} · ${pc(cagr)} a year`), { lead: true })}
@@ -420,7 +417,7 @@
         <div class="asm-c"><h3 class="h3">Annual cost increases</h3><dl class="kv">${P.escalation.map(x => `<div><dt>${esc(x.l)}</dt><dd>${esc(pct2(x.v))} a year</dd></div>`).join('')}</dl></div>
       </div>
       ${Object.keys(P.units).map(u => `<h3 class="h3" style="margin-top:18px">${esc(u)}</h3>` + statement(['Assumption'].concat(P.fy.map(FYS)), P.units[u].map(x => ({ l: x.l, c: x.v.map(v => ({ t: esc(fmtU(x.l, v)) })) })), { caption: u })).join('')}
-      <p class="lede">Source: ${esc(P.source)}. The workbook's separate "3 year JV model" (a joint-venture model kept outside TMC's P&L) is not shown.</p>`;
+      <p class="lede">The separate joint-venture model is kept outside TMC's P&amp;L and is not shown here.</p>`;
     }
 
     return { outlook: renderOutlook, plan: renderPlan };
