@@ -29,7 +29,7 @@
     if (sub) { const e = document.createElement('em'); e.textContent = sub; h.appendChild(e); }
     t.appendChild(h);
     rows.forEach(r => {
-      const row = document.createElement('div'); row.className = 't-r';
+      const row = document.createElement('div'); row.className = 't-r' + (r.total ? ' t-tot' : '');
       const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = color(r.color); s.appendChild(i); s.appendChild(document.createTextNode(r.label));
       const b = document.createElement('b'); b.textContent = r.value;
       row.appendChild(s); row.appendChild(b); t.appendChild(row);
@@ -145,7 +145,7 @@
       const lv = o.line ? o.line.values.filter(v => v != null) : [];
       const ticks = niceTicks(Math.min(-Math.max(0, ...dnT), ...lv, 0), Math.max(0, ...upT, ...lv), narrow ? 4 : 6);
       const y0 = ticks[0], y1 = ticks[ticks.length - 1];
-      const band = (W - padL - padR) / n, bw = Math.min(24, band * 0.62);
+      const band = (W - padL - padR) / n, bw = Math.min(o.barMax || 24, band * 0.62);
       const X = i => padL + band * i + band / 2;
       const Y = v => padT + (y1 - v) * (H - padT - padB) / (y1 - y0);
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', tabindex: 0, 'aria-label': o.label || 'Chart' });
@@ -157,11 +157,11 @@
       }
       ticks.forEach(t => {
         el('line', { x1: padL, x2: W - padR, y1: Y(t), y2: Y(t), class: t === 0 ? 'zero' : 'g' }, ax);
-        const tx = el('text', { x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }, ax); tx.textContent = o.fmtAxis ? o.fmtAxis(Math.abs(t)) : t;
+        const tx = el('text', { x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }, ax); tx.textContent = o.fmtAxis ? o.fmtAxis(o.signedAxis ? t : Math.abs(t)) : t;
       });
       const every = Math.ceil(n / (narrow ? 6 : 14));
       months.forEach((m, i) => {
-        if (!((i === n - 1) || (!(i % every) && n - 1 - i >= every * 0.75))) return;
+        if (!((i === n - 1) || (!(i % every) && n - 1 - i >= every))) return;
         const tx = el('text', { x: X(i), y: H - padB + 18, 'text-anchor': 'middle' }, ax); tx.textContent = o.fmtMonth ? o.fmtMonth(m) : m;
         if (o.statusOf) stampGlyph(ax, X(i), H - padB + 35, o.statusOf(m));
       });
@@ -197,7 +197,8 @@
         const rows = o.up.map(s => ({ label: s.label, color: s.color, value: o.fmtTip(s.values[cur] || 0) }))
           .concat((o.down || []).map(s => ({ label: s.label, color: s.color, value: o.fmtTip(-(s.values[cur] || 0)) })));
         if (o.line) rows.push({ label: o.line.label, color: o.line.color, value: o.fmtTip(o.line.values[cur]) });
-        fillTip(tip, o.fmtTipHead ? o.fmtTipHead(months[cur]) : months[cur], o.statusOf ? o.statusName(o.statusOf(months[cur])) : '', rows.filter(r => r.value !== o.fmtTip(0) || o.keepZero));
+        if (o.total) rows.push({ label: o.total, color: 'transparent', value: o.fmtTip(upT[cur] - dnT[cur]), total: true });
+        fillTip(tip, o.fmtTipHead ? o.fmtTipHead(months[cur]) : months[cur], o.statusOf ? o.statusName(o.statusOf(months[cur])) : '', rows.filter(r => r.total || r.value !== o.fmtTip(0) || o.keepZero));
         tip.style.left = Math.min(Math.max(X(cur) / W * host.clientWidth, 100), host.clientWidth - 100) + 'px';
         tip.style.top = (Y(upT[cur]) / H * svg.getBoundingClientRect().height) + 'px';
         tip.classList.add('on');

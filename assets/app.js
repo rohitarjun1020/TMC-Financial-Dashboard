@@ -35,6 +35,7 @@
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     chev: '<path d="M9 6l6 6-6 6"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', send: '<path d="M4 12l16-8-6 16-2-7z"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/>', table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9.5 10v9"/>'
   };
+  ICON.info = '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>';
   const icon = (k, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
   /* ---------------- shared bits ---------------- */
@@ -100,7 +101,7 @@
   const scenLabel = st => st.b2b === st.rtd ? scenName(st.b2b) : `B2B ${({ none: t('none'), high: 'HL', med: 'HL+ML', all: 'All' })[st.b2b]} · RTD ${({ none: t('none'), high: 'HL', med: 'HL+ML', all: 'All' })[st.rtd]}`;
 
   /* ---------------- shell ---------------- */
-  const TABS = [['brief', 'tabBrief'], ['mis', 'tabMis'], ['cf', 'tabCf'], ['trends', 'tabTrends'], ['whatif', 'tabWhatIf'], ['ask', 'tabAsk']];
+  const TABS = [['brief', 'tabBrief'], ['mis', 'tabMis'], ['outlook', 'tabOutlook'], ['cf', 'tabCf'], ['trends', 'tabTrends'], ['whatif', 'tabWhatIf'], ['plan', 'tabPlan'], ['ask', 'tabAsk']];
   function renderShell() {
     document.documentElement.lang = S.lang;
     $('#brand-sub').textContent = t('sub');
@@ -536,7 +537,10 @@
     ae.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  const RENDER = { brief: renderBrief, mis: renderMIS, cf: renderCF, trends: renderTrends, whatif: renderWhatIfPage, ask: renderAsk };
+  /* FY27 Outlook and 3-Year Plan live in plan-pages.js; each reads its own data file only */
+  const PP = window.TMCPlanPages ? TMCPlanPages.create({ esc, icon, CH, tableToggle, store, mShort, mLong }) : null;
+  const renderOutlook = () => PP ? PP.outlook($('#page-outlook')) : null, renderPlan = () => PP ? PP.plan($('#page-plan')) : null;
+  const RENDER = { brief: renderBrief, mis: renderMIS, outlook: renderOutlook, cf: renderCF, trends: renderTrends, whatif: renderWhatIfPage, plan: renderPlan, ask: renderAsk };
 
   /* ================= gate ================= */
   async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
