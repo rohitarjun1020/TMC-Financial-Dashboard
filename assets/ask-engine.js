@@ -158,7 +158,7 @@
         const cust = M.customers(ms);
         text = `Revenue for ${span}: ${both(p.revenue)}${b.has ? `, against a budget of ${L(b.revenue)} (${M.pct(Math.abs(p.revenue - b.revenue), b.revenue)} ${p.revenue >= b.revenue ? 'above' : 'below'})` : ''}. By customer: ${list(cust.slice(0, 4).map(c => `${c.label} ${L(c.a)}`))}.`;
         bars = cust.slice(0, 8);
-        return ans({ text, source: 'MIS', months: ms, table: { cols: ['Customer', 'Revenue'], rows: cust.map(c => [c.label, I(c.a)]).concat([['B2B total', I(cust.reduce((a, c) => a + c.a, 0))]]) }, bars, followups: ['What is EBITDA year to date?', 'Budget vs actual this year?'] });
+        return ans({ text, source: 'MIS', months: ms, table: { cols: ['Customer', 'Revenue'], rows: cust.map(c => [c.label, I(c.a)]).concat([['Total', I(cust.reduce((a, c) => a + c.a, 0))]]) }, bars, followups: ['What is EBITDA year to date?', 'Budget vs actual this year?'] });
       }
       if (what === 'ebitda') text = `EBITDA for ${span}: ${both(p.ebitda, 'a loss of')}, ${M.pct(p.ebitda, p.revenue)} of revenue${b.has ? `; budget was ${L(b.ebitda)}` : ''}.`;
       else if (what === 'gp') text = `Gross profit for ${span}: ${both(p.gp, 'a loss of')}, a ${M.pct(p.gp, p.revenue)} margin${b.has ? `; budget was ${L(b.gp)}` : ''}.`;

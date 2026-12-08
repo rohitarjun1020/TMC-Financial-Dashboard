@@ -243,7 +243,7 @@
     }
     function customers(months) {
       const o = {};
-      months.forEach(m => (mis[m] || []).forEach(r => { if (r.d === 'Revenue' && r.p.trim() === 'Revenue from B2B training' && r.a) o[r.c || 'Not itemised'] = (o[r.c || 'Not itemised'] || 0) + r.a; }));
+      months.forEach(m => (mis[m] || []).forEach(r => { if (r.d === 'Revenue' && r.a && (r.c || r.p.trim() === 'Revenue from B2B training')) o[r.c || 'Not itemised'] = (o[r.c || 'Not itemised'] || 0) + r.a; }));
       return Object.entries(o).map(([label, a]) => ({ label, a })).sort((a, b) => b.a - a.a);
     }
     function ledgers(months) {

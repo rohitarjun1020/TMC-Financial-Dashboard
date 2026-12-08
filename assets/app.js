@@ -144,7 +144,8 @@
   }
   function briefFields() {
     const N = (B && B.narrated) || {}, mp = B && B.monthPanel, end = M.horizonEnd, tb = M.turns('none');
-    const cur = mp ? mp.m : M.asOfMonth, prev = mp ? mp.prev : M.lastActual, b = M.scen('none').find(r => r.m === cur);
+    /* the lead figures follow the data date; the video panel keeps the months the video talks about */
+    const cur = M.asOfMonth, prev = M.lastActual, b = M.scen('none').find(r => r.m === cur);
     return `<div class="fields" style="--cols:5">
       ${field(mLong(prev) + ' ' + t('closeOf'), M.closing('none', prev), stampChip(M.status(prev)) + ' ' + esc('Last closed month, bank-tallied'), { lead: true })}
       ${field(mLong(cur) + ' ' + t('closeOf'), b.cb, stampChip(M.status(cur)) + ' ' + esc(t('inOut', { in: L(b.rc), out: L(b.out) })))}
@@ -248,7 +249,7 @@
     [...M.misMonths].reverse().forEach(m => opts.push({ v: m, l: mLong(m), ms: [m] }));
     return opts;
   }
-  const LINE_NAME = { 'Revenue from B2B training': 'B2B language training', 'Revenue From RTD - Training': 'RTD training', 'Revenue From RTD - Placement': 'RTD placement',
+  const LINE_NAME = { 'Revenue from B2B training': 'B2B language training', 'Income from projects - CCT videos': 'CCT videos project', 'Revenue From RTD - Training': 'RTD training', 'Revenue From RTD - Placement': 'RTD placement',
     'Cost of Training - RTD': 'RTD training cost', 'Project Expense - CCT Videos': 'CCT video project cost', 'COGS-Manpowers Cost': 'Operations salaries', 'B2B - Training Cost': 'Trainer fees (B2B)',
     'Marketing Costs': 'Marketing', 'Website & Software Costs': 'Website & software', 'S&M-Manpower Costs': 'S&M salaries', 'Travel Costs': 'Travel', 'S&M Consultants': 'S&M consultants',
     'Recruitment Consultant Expense': 'Recruitment consultants', 'S&M-Miscellaneous Costs': 'Other S&M', 'Office Rent': 'Office rent', 'Office Maintainance': 'Office maintenance',

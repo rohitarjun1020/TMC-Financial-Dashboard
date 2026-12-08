@@ -206,7 +206,7 @@
       const topL = topAt(last); let topFrom = last; while (topFrom > 0 && topAt(topFrom - 1) === topL) topFrom--;
       const newS = STREAMS.map((s, j) => [s[0], sv[j].slice(0, nF).findIndex(v => Math.abs(v) > 0.5)]).filter(x => x[1] > 0);
       const revSub = `${STREAMS[topL][0]} is the largest stream ${topFrom ? 'from ' + FYL(P.fy[topFrom]) : 'in every year'}` +
-        (newS.length ? `; ${newS.map(x => `${x[0].toLowerCase()} starts in ${FYL(P.fy[x[1]])}`).join(', ')}.` : '.');
+        (newS.length ? `; ${newS.map(x => `${/^[A-Z][a-z]/.test(x[0]) ? x[0][0].toLowerCase() + x[0].slice(1) : x[0]} starts in ${FYL(P.fy[x[1]])}`).join(', ')}.` : '.');
       const payIdx = P.months.findIndex((m, i) => paid[i] > 0);
       const payTxt = `Paybacks come out of the base plan's cash from ${payIdx >= 0 ? mLong(P.months[payIdx]) : '—'}. ` + (below.length ? `After paybacks, cash is below zero in ${below.length} month${below.length > 1 ? 's' : ''}, first in ${mLong(below[0])}.` : 'In this scenario cash stays above zero after them.');
       const facTxt = P.cash.slice(1).map(c => Math.round(c.factor * 100) + '%').join(' and ');
@@ -408,7 +408,8 @@
 
       // assumptions
       const pct2 = v => (v * 100).toFixed(v * 100 % 1 ? 2 : 0) + '%';
-      const inp = P.inputs.map(x => [x.l, typeof x.v === 'number' ? (x.v < 1 && x.v > 0 ? pct2(x.v) : /INR/.test(x.l) ? '₹' + x.v : String(x.v)) : (/^[A-Z][a-z]{2}-\d{4}$/.test(x.v) ? mLong(x.v) : x.v)]);
+      /* the header already gives the last actual month from the model's Actual/Forecast row; the input cell can lag behind it */
+      const inp = P.inputs.filter(x => !/^Last month of actuals/i.test(x.l)).map(x => [x.l, typeof x.v === 'number' ? (x.v < 1 && x.v > 0 ? pct2(x.v) : /INR/.test(x.l) ? '₹' + x.v : String(x.v)) : (/^[A-Z][a-z]{2}-\d{4}$/.test(x.v) ? mLong(x.v) : x.v)]);
       const fmtU = (l, v) => v == null ? '—' : /%|share|signed/i.test(l) && v <= 1 ? pct2(v) : /₹|Revenue/i.test(l) ? '₹' + Number(v).toLocaleString('en-IN') : Number(v).toLocaleString('en-IN');
       const groups = {}; P.narrative.forEach(n => { const k2 = n.g + (n.k ? ' · ' + (n.k === 'Rev' ? 'revenue' : n.k.toLowerCase()) : ''); (groups[k2] = groups[k2] || []).push(n.t); });
       $('#p-asm', p).innerHTML = `<div class="asm">

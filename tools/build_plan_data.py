@@ -467,7 +467,11 @@ def plan_one(work, src):
     A = grid(wb['Assumptions'])
     inputs = [{'l': r[10].strip(), 'v': (mlabel(r[11]) if isinstance(r[11], (dt.datetime,)) else r[11])} for r in A if isinstance(r[10], str) and r[11] is not None]
     narrative, grp = [], None
-    for r in A:
+    for ri, r in enumerate(A):
+        if ('Assumptions', f'D{ri + 1}') in OMIT:
+            if not (isinstance(r[3], str) and r[3] in ERRS):
+                fail(f'--omit-text Assumptions!D{ri + 1} is not an error cell (it reads {r[3]!r}); remove the flag')
+            continue
         if isinstance(r[0], str) and r[0].strip() and not r[0].strip().endswith(':'):
             grp = r[0].strip()
         if isinstance(r[0], str) and r[0].strip().endswith(':'):
@@ -540,6 +544,7 @@ def plan_one(work, src):
             'built': dt.datetime.now().strftime('%d %b %Y %H:%M')}
 
 
+OMIT = set()   # written-assumption cells left off the page because the source file has an error in them (--omit-text)
 ERRS = ('#REF!', '#NAME?', '#VALUE!', '#DIV/0!', '#N/A', '#NUM!', '#NULL!')
 
 
@@ -599,7 +604,10 @@ def plan(src, repairs):
             for j, b in enumerate(row):
                 a = orig[sn][i][j] if i < len(orig[sn]) and j < len(orig[sn][i]) else None
                 if isinstance(b, str) and b in ERRS:
-                    errors.append(f'{sn}!{COL(j+1)}{i+1}={b}')
+                    if (sn, f'{COL(j+1)}{i+1}') in OMIT and a == b:
+                        ok(f'{sn}!{COL(j+1)}{i+1} reads {b} in the source file too: that written assumption is left off the page')
+                    else:
+                        errors.append(f'{sn}!{COL(j+1)}{i+1}={b}')
                 if num(a) and num(b):
                     if abs(a - b) > 0.005:
                         changed.append((sn, i + 1, j + 1, a, b))
@@ -653,7 +661,13 @@ def main():
     ap.add_argument('--plan')
     ap.add_argument('--repair', action='append', default=[],
                     help='approved formula repair on the temp copy, e.g. "Cashflow Model!N100==N23" (repeatable)')
+    ap.add_argument('--omit-text', action='append', default=[],
+                    help='a written-assumption cell that is broken in the source file, left off the page, e.g. "Assumptions!D7" (repeatable)')
     a = ap.parse_args()
+    for x in a.omit_text:
+        sh, cell = x.split('!')
+        assert sh == 'Assumptions' and re.fullmatch(r'D\d+', cell), 'only Assumptions!D<row> text cells can be omitted'
+        OMIT.add((sh, cell))
     if not (a.integrated or a.plan):
         ap.error('give --integrated and/or --plan')
     res = {}
